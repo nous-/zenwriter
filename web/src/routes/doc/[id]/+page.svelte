@@ -1,6 +1,6 @@
 <script>
 	import { goto, onNavigate } from '$app/navigation';
-	import { getContext, onMount, onDestroy, tick } from 'svelte';
+	import { getContext, onMount, onDestroy } from 'svelte';
 	import { get as dbGet, set as dbSet } from 'idb-keyval';
 	import {
 		DOC_CONTENT_KEY, THEMES,
@@ -28,8 +28,6 @@
 	let fontSizeOpen = $state(false);
 	let fontSizePopoverEl = $state(null);
 	let fontSizeButtonEl = $state(null);
-	/** @type {HTMLInputElement | null} */
-	let titleInputEl = $state(null);
 	/** @type {HTMLTextAreaElement | null} */
 	let editorEl = $state(null);
 	let hideTimer = null;
@@ -166,7 +164,8 @@
 		showToolbar();
 	}
 
-	function handleClickOutside(e) {
+	function handlePointerDown(e) {
+		showToolbar();
 		if (fontSizeOpen && fontSizePopoverEl && !fontSizePopoverEl.contains(e.target)) fontSizeOpen = false;
 		if (themeOpen && themePopoverEl && !themePopoverEl.contains(e.target)) themeOpen = false;
 	}
@@ -202,10 +201,11 @@
 		document.addEventListener('fullscreenchange', handleFullscreenChange);
 		window.addEventListener('pagehide', saveDoc);
 		document.addEventListener('mousemove', showToolbar);
-		document.addEventListener('mousedown', handleClickOutside);
+		document.addEventListener('pointerdown', handlePointerDown);
+	});
 
-		await tick();
-		titleInputEl?.focus();
+	$effect(() => {
+		if (isReady() && ready) editorEl?.focus();
 	});
 
 	onNavigate(async () => {
@@ -221,7 +221,7 @@
 		window.removeEventListener('pagehide', saveDoc);
 		document.removeEventListener('fullscreenchange', handleFullscreenChange);
 		document.removeEventListener('mousemove', showToolbar);
-		document.removeEventListener('mousedown', handleClickOutside);
+		document.removeEventListener('pointerdown', handlePointerDown);
 	});
 </script>
 
@@ -244,6 +244,18 @@
 				<span>Documents</span>
 			</button>
 		</div>
+
+		<input
+			id="document-title"
+			type="text"
+			class="title-input"
+			aria-label="Document title"
+			placeholder="Untitled"
+			spellcheck={getSpellCheck()}
+			bind:value={title}
+			oninput={markDirty}
+			onkeydown={handleKeydown}
+		/>
 
 		<div class="writing-tools" aria-label="Writing tools">
 			<div class="tool-group">
@@ -308,22 +320,6 @@
 	</header>
 
 	<div class="writing-surface">
-		<div class="title-block">
-			<input
-				id="document-title"
-				type="text"
-				class="title-input"
-				aria-label="Document title"
-				placeholder="Untitled"
-				spellcheck={getSpellCheck()}
-				bind:this={titleInputEl}
-				bind:value={title}
-				onfocus={showToolbar}
-				oninput={markDirty}
-				onkeydown={handleKeydown}
-				onclick={(e) => e.stopPropagation()}
-			/>
-		</div>
 		<textarea
 			bind:this={editorEl}
 			bind:value={content}
@@ -395,9 +391,9 @@
 		--popover-bg: #151515;
 	}
 	.toolbar {
-		display: flex;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
-		justify-content: space-between;
 		gap: 24px;
 		flex-shrink: 0;
 		min-height: 92px;
@@ -437,6 +433,25 @@
 		cursor: pointer;
 	}
 	.back-link:hover { color: var(--ink); }
+	.title-input {
+		justify-self: center;
+		width: min(100%, 22rem);
+		min-width: 0;
+		padding: 7px 8px;
+		border: 0;
+		border-radius: 7px;
+		background: transparent;
+		color: var(--ink);
+		font-family: 'Literata', Georgia, serif;
+		font-size: 18px;
+		line-height: 1.4;
+		text-align: center;
+		text-overflow: ellipsis;
+		caret-color: var(--accent-color);
+	}
+	.title-input::placeholder { color: var(--muted); }
+	.title-input:hover, .title-input:focus { background: var(--soft); }
+	.title-input:focus { text-overflow: clip; }
 	.writing-tools { gap: 12px; }
 	.tool-group { gap: 4px; }
 	.tool-button {
@@ -512,9 +527,6 @@
 		margin: 0 auto;
 		padding-top: clamp(36px, 7.2vh, 80px);
 	}
-	.title-block { flex-shrink: 0; padding-bottom: 30px; }
-	.title-input { display: block; width: 100%; padding: 0 0 6px; border: 0; outline: none; background: transparent; color: var(--ink); font-family: 'Literata', Georgia, serif; font-size: clamp(32px, 3.5vw, 43px); font-weight: 400; line-height: 1.35; letter-spacing: -1.5px; }
-	.title-input::placeholder { color: var(--ink); opacity: 0.8; }
 	.editor { display: block; flex: 1; width: 100%; min-height: 0; padding: 0 0 70px; border: 0; outline: none; resize: none; background: transparent; color: var(--ink); font-family: 'Literata', Georgia, serif; font-weight: 300; line-height: 1.95; caret-color: var(--accent-color); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 	.editor::placeholder { color: var(--muted); }
 	.status-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0; padding: 20px 44px 22px; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-size: 11px; color: var(--muted); transition: opacity 0.45s ease; }
@@ -526,7 +538,7 @@
 	.status-separator { color: var(--line); }
 	.character-label-short { display: none; }
 	@media (max-width: 850px) {
-		.toolbar { padding-inline: 28px; }
+		.toolbar { gap: 16px; padding-inline: 28px; }
 		.workspace-nav { gap: 16px; }
 		.nav-divider { display: none; }
 		.back-link span { display: none; }
@@ -535,21 +547,19 @@
 		.status-bar { padding-inline: 28px; }
 	}
 	@media (max-width: 680px) {
-		.toolbar { flex-wrap: wrap; min-height: 0; padding: 16px 22px 13px; gap: 12px; }
-		.workspace-nav { width: 100%; justify-content: space-between; }
+		.toolbar { grid-template-columns: auto minmax(0, 1fr); min-height: 0; padding: 16px 22px 13px; gap: 12px; }
+		.workspace-nav { gap: 8px; }
 		.brand { font-size: 21px; gap: 7px; }
 		.brand-mark { width: 33px; height: 33px; }
-		.back-link span { display: inline; }
 		.back-link svg { width: 14px; height: 14px; }
-		.writing-tools { width: 100%; justify-content: space-between; gap: 8px; }
+		.title-input { justify-self: end; font-size: 16px; text-align: right; }
+		.writing-tools { grid-column: 1 / -1; justify-content: space-between; gap: 8px; }
 		.tool-group { gap: 7px; }
 		.tool-button { width: 37px; height: 35px; }
 		.font-button { width: 69px; padding-inline: 4px; }
 		.tool-divider { height: 19px; }
 		.font-size-popover { left: 0; right: auto; }
 		.writing-surface { width: calc(100% - 44px); padding-top: 36px; }
-		.title-block { padding-bottom: 23px; }
-		.title-input { font-size: 32px; letter-spacing: -1px; }
 		.editor { line-height: 1.85; padding-bottom: 40px; }
 		.status-bar { gap: 12px; padding: 16px 22px 20px; font-size: 10px; }
 		.document-counts { gap: 8px; }
