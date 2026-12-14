@@ -339,7 +339,7 @@
 		></textarea>
 	</div>
 
-	<footer class="status-bar" class:status-hidden={!toolbarVisible && saveStatus === 'saved'}>
+	<footer class="status-bar" class:status-hidden={!toolbarVisible}>
 		<span class="save-state" class:is-saved={saveStatus === 'saved'} role="status" aria-live="polite">
 			{#if saveStatus === 'saved'}
 				<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
