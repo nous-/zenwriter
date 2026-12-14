@@ -233,26 +233,22 @@
 		</header>
 
 		<main>
-			<section class="hero" aria-labelledby="hero-title">
-				<div class="hero-copy">
-					<p class="eyebrow hero-eyebrow"><span class="status-dot"></span> A LITTLE LESS NOISE. A LITTLE MORE YOU.</p>
-					<h1 id="hero-title">A quiet place<br />to <em>find your words.</em></h1>
-					<p class="hero-description">A free online journal and distraction-free writing app.<br class="desktop-break" /> No account. Just you and your thoughts.</p>
-					<div class="privacy-strip">
-						<span class="privacy-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg></span>
-						<p><strong>Your words stay yours.</strong> Saved only in this browser. Never sent to a server.</p>
-					</div>
-					<noscript><p class="error-note">Enable JavaScript to write and open your saved documents.</p></noscript>
-					{#if docs.length === 0}
+			{#if docs.length === 0}
+				<section class="hero" aria-labelledby="hero-title">
+					<div class="hero-copy">
+						<p class="eyebrow hero-eyebrow"><span class="status-dot"></span> A LITTLE LESS NOISE. A LITTLE MORE YOU.</p>
+						<h1 id="hero-title">A quiet place<br />to <em>find your words.</em></h1>
+						<p class="hero-description">A free online journal and distraction-free writing app.<br class="desktop-break" /> No account. Just you and your thoughts.</p>
+						<div class="privacy-strip">
+							<span class="privacy-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg></span>
+							<p><strong>Your words stay yours.</strong> Saved only in this browser. Never sent to a server.</p>
+						</div>
+						<noscript><p class="error-note">Enable JavaScript to write and open your saved documents.</p></noscript>
 						<div class="hero-actions">
 							<button type="button" class="primary-button hero-button" disabled={creating || !isReady()} onclick={newDoc}>Start writing {@render arrow()}</button>
 							<span class="cta-note">Free. Always.</span>
 						</div>
-					{:else}
-						<a class="continue-link" href="/doc/{docs[0].id}">Pick up where you left off {@render arrow()}</a>
-					{/if}
-				</div>
-				{#if docs.length === 0}
+					</div>
 					<div class="paper-scene" aria-hidden="true">
 						<span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
 						<div class="paper-back"></div>
@@ -268,12 +264,15 @@
 						</div>
 						<div class="paper-caption"><svg width="35" height="26" viewBox="0 0 35 26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 23C20 23 29 17 27 4m-6 6 6-7 6 7" /></svg><span>A small space for big ideas.</span></div>
 					</div>
-				{/if}
-			</section>
+				</section>
+			{/if}
 
 			<section class="library" aria-labelledby="library-title">
 				<div class="library-header">
-					<div class="library-heading"><h2 id="library-title">Your writing</h2><span class="document-count">{docs.length}</span></div>
+					<div class="library-heading">
+						<svelte:element this={docs.length === 0 ? 'h2' : 'h1'} class="library-title" id="library-title">Your writing</svelte:element>
+						<span class="document-count">{docs.length}</span>
+					</div>
 					<div class="library-actions">
 						{#if docs.length > 0}
 							<div class="search-field">
@@ -299,7 +298,7 @@
 							<li class="document-card">
 								<a href="/doc/{doc.id}" class="document-link">
 									<span class="document-icon">{@render pageIcon()}</span>
-									<h3>{doc.title || 'Untitled'}</h3>
+									<h2>{doc.title || 'Untitled'}</h2>
 									<span class="document-meta"><time datetime={new Date(doc.updatedAt).toISOString()}>{new Date(doc.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</time><span>{doc.words ?? 0} {doc.words === 1 ? 'word' : 'words'}</span></span>
 								</a>
 								<button type="button" class="delete-button" onclick={() => deleteDoc(doc.id)} aria-label="Delete {doc.title || 'Untitled'}" title="Delete document"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6" /></svg></button>
@@ -331,7 +330,7 @@
 		</main>
 
 		<footer class="site-footer">
-			<p>A little room to think.</p>
+			<p>A private journal that stays in your browser.</p>
 			<div><span class="version" title={BUILD_HASH}>v{BUILD_VERSION}</span><span class="footer-dot">·</span><a href="https://github.com/nous-/zenwriter" target="_blank" rel="noopener noreferrer">Made with care <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a></div>
 		</footer>
 	</div>
@@ -413,8 +412,8 @@
 	.hero { display: grid; grid-template-columns: 1.22fr 1fr; gap: 42px; align-items: center; padding: 72px 0 65px; }
 	.hero-eyebrow { display: flex; align-items: center; gap: 9px; font-size: 9px; letter-spacing: 1.5px; margin-bottom: 24px; }
 	.status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--home-green); flex-shrink: 0; }
-	h1 { font-family: 'Literata', Georgia, serif; font-weight: 400; font-size: clamp(40px, 4.8vw, 61px); line-height: 1.22; letter-spacing: -3px; }
-	h1 em { font-weight: 300; color: var(--home-accent); white-space: nowrap; }
+	.hero h1 { font-family: 'Literata', Georgia, serif; font-weight: 400; font-size: clamp(40px, 4.8vw, 61px); line-height: 1.22; letter-spacing: -3px; }
+	.hero h1 em { font-weight: 300; color: var(--home-accent); white-space: nowrap; }
 	.hero-description { margin-top: 24px; color: var(--home-muted); font-size: 13px; line-height: 1.9; letter-spacing: -.12px; }
 	.hero-actions { display: flex; align-items: center; gap: 19px; margin-top: 31px; }
 	.primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 28px; padding: 14px 21px; border: 1px solid var(--home-text); border-radius: 7px; background: var(--home-text); color: var(--home-bg); font-size: 12px; font-weight: 500; transition: transform .2s, box-shadow .2s; }
@@ -422,8 +421,6 @@
 	.hero-button { min-height: 48px; }
 	.cta-note { font-size: 11px; color: var(--home-faint); }
 	.small-button { padding: 9px 12px; font-size: 11px; white-space: nowrap; }
-	.continue-link { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; margin-top: 22px; color: var(--home-accent); }
-	.continue-link:hover { text-decoration: underline; text-underline-offset: 5px; }
 	.paper-scene { position: relative; padding: 16px 13px 32px; }
 	.paper-back { position: absolute; inset: 26px 0 32px 29px; border: 1px solid var(--home-line); background: var(--home-soft); border-radius: 7px; transform: rotate(4deg); }
 	.paper-preview { background: var(--home-surface); border: 1px solid var(--home-line); border-radius: 7px; position: relative; transform: rotate(-3deg); box-shadow: 0 16px 25px -12px #363d2b1c; }
@@ -448,9 +445,10 @@
 	.privacy-strip p { font-size: 11px; line-height: 1.6; }
 	.privacy-strip strong { font-weight: 500; color: var(--home-text); margin-right: 5px; }
 	.library { border-top: 1px solid var(--home-line); padding: 34px 0 46px; }
+	.has-documents .library { border-top: 0; }
 	.library-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
 	.library-heading { display: flex; align-items: center; gap: 9px; }
-	.library-heading h2 { font-family: 'Literata', Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: -.8px; white-space: nowrap; }
+	.library-title { font-family: 'Literata', Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: -.8px; white-space: nowrap; }
 	.document-count { font-size: 10px; min-width: 21px; padding: 3px 6px; text-align: center; border-radius: 5px; background: var(--home-soft); color: var(--home-muted); }
 	.library-actions { display: flex; align-items: center; gap: 20px; }
 	.secondary-button { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; background: transparent; border: 1px solid var(--home-line); border-radius: 6px; padding: 9px 12px; color: var(--home-text); white-space: nowrap; transition: background .2s; }
@@ -462,10 +460,6 @@
 	.empty-library p { font-size: 11px; color: var(--home-faint); line-height: 1.6; }
 	.empty-action { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 37px; height: 37px; border-radius: 50%; background: transparent; border: 1px solid var(--home-line); margin-left: auto; color: var(--home-muted); transition: background .2s; }
 	.empty-action:hover { background: var(--home-soft); color: var(--home-text); }
-	.has-documents .hero { display: block; padding: 48px 0 39px; }
-	.has-documents h1 { font-size: 45px; line-height: 1.25; letter-spacing: -2px; }
-	.has-documents .hero-eyebrow { margin-bottom: 17px; }
-	.has-documents .hero-description { margin-top: 17px; }
 	.search-field { display: flex; align-items: center; gap: 8px; color: var(--home-faint); }
 	.search-field input { width: 160px; font: inherit; font-size: 11px; border: 0; background: transparent; color: var(--home-text); padding: 8px 0; }
 	.search-field input::placeholder { color: var(--home-faint); }
@@ -474,7 +468,7 @@
 	.document-card:hover { transform: translateY(-3px); border-color: var(--home-faint); box-shadow: 0 8px 18px #00000008; }
 	.document-link { display: flex; flex-direction: column; min-height: 176px; padding: 21px; }
 	.document-icon { color: var(--home-green); margin-bottom: 20px; }
-	.document-link h3 { font-family: 'Literata', Georgia, serif; font-size: 18px; font-weight: 400; letter-spacing: -.5px; line-height: 1.5; overflow-wrap: anywhere; margin-bottom: 23px; }
+	.document-link h2 { font-family: 'Literata', Georgia, serif; font-size: 18px; font-weight: 400; letter-spacing: -.5px; line-height: 1.5; overflow-wrap: anywhere; margin-bottom: 23px; }
 	.document-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 9px; color: var(--home-faint); margin-top: auto; }
 	.delete-button { position: absolute; top: 13px; right: 13px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: none; border: 0; border-radius: 5px; color: var(--home-muted); opacity: 0; transition: opacity .2s, background .2s; }
 	.document-card:hover .delete-button, .delete-button:focus-visible { opacity: 1; }
@@ -504,7 +498,7 @@
 	@media (max-width: 1000px) {
 		.home-shell { padding: 0 35px; }
 		.hero { gap: 20px; padding: 60px 0; }
-		h1 { font-size: 48px; letter-spacing: -2.4px; }
+		.hero h1 { font-size: 48px; letter-spacing: -2.4px; }
 		.hero-eyebrow { font-size: 8px; letter-spacing: 1.1px; }
 		.paper-body { padding: 30px 22px 24px; }
 		.paper-body h2 { font-size: 25px; }
@@ -513,7 +507,7 @@
 	@media (max-width: 800px) {
 		.hero { grid-template-columns: 1fr; padding: 50px 0 40px; }
 		.paper-scene { display: none; }
-		h1 { font-size: clamp(39px, 7.5vw, 58px); }
+		.hero h1 { font-size: clamp(39px, 7.5vw, 58px); }
 		.document-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
 	@media (max-width: 600px) {
@@ -532,7 +526,7 @@
 		.theme-trigger { gap: 5px; }
 		.hero { padding: 43px 0 36px; }
 		.hero-eyebrow { font-size: 7px; letter-spacing: 1px; gap: 7px; margin-bottom: 21px; }
-		h1, .has-documents h1 { font-size: clamp(31px, 8.1vw, 46px); letter-spacing: -1.8px; }
+		.hero h1 { font-size: clamp(31px, 8.1vw, 46px); letter-spacing: -1.8px; }
 		.hero-description { font-size: 12px; margin-top: 21px; line-height: 1.9; max-width: 330px; }
 		.desktop-break { display: none; }
 		.hero-actions { margin-top: 25px; }
@@ -541,7 +535,7 @@
 		.privacy-strip p { font-size: 10px; line-height: 1.8; }
 		.privacy-strip strong { display: block; }
 		.library { padding: 27px 0 33px; }
-		.library-heading h2 { font-size: 21px; }
+		.library-title { font-size: 21px; }
 		.library-actions { gap: 10px; }
 		.secondary-button { font-size: 10px; padding: 8px 10px; }
 		.empty-library { padding: 20px 16px; gap: 14px; }
@@ -550,7 +544,6 @@
 		.empty-icon { width: 36px; height: 43px; }
 		.empty-action { width: 30px; height: 30px; }
 		.feedback-popover { position: fixed; top: 80px; left: 22px; right: 22px; width: auto; max-height: calc(100dvh - 110px); overflow-y: auto; }
-		.has-documents .hero { padding: 37px 0 30px; }
 		.has-documents .library-header { flex-wrap: wrap; }
 		.has-documents .library-actions { width: 100%; justify-content: space-between; }
 		.search-field input { width: min(31vw, 145px); }
